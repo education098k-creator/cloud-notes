@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CloudNotes — Online Only</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#059669">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+    <!-- ========== OFFLINE BLOCKER (PURA COVER KAREGA) ========== -->
+    <div id="offlineBlocker" class="offline-blocker" style="display:none;">
+        <div class="offline-content">
+            <i class="fas fa-wifi-slash"></i>
+            <h2>You're Offline</h2>
+            <p>This app requires an active internet connection to work. Please connect and refresh.</p>
+            <button id="retryConnectionBtn" class="btn-save" style="padding:12px 40px; border-radius:12px; font-size:16px;">🔄 Retry</button>
+        </div>
+    </div>
+
+    <!-- ========== NETWORK STATUS BAR ========== -->
+    <div id="networkBar" class="network-online">
+        <i class="fas fa-wifi"></i> <span id="networkStatusText">Online</span>
+        <span style="margin-left:auto; font-size:12px;" id="networkFeatureHint">🌐 All features active</span>
+    </div>
+
+    <!-- ========== HEADER ========== -->
+    <div class="app-header">
+        <div class="logo"><i class="fas fa-cloud-upload-alt"></i> CloudNotes</div>
+        <div class="header-actions">
+            <button id="themeToggle"><i class="fas fa-moon"></i></button>
+            <button id="exportBtn" title="Export All (JSON)"><i class="fas fa-file-export"></i></button>
+            <button id="importBtn" title="Import All (JSON)"><i class="fas fa-file-import"></i></button>
+            <input type="file" id="importFile" accept=".json" style="display:none;">
+        </div>
+    </div>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="main-content" id="mainContent">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search notes...">
+        </div>
+        <div class="note-list" id="noteList">
+            <div class="empty-state"><i class="fas fa-sticky-note"></i><p>Loading notes from cloud...</p></div>
+        </div>
+    </div>
+
+    <!-- ========== FAB ========== -->
+    <button class="fab" id="fabBtn"><i class="fas fa-plus"></i></button>
+
+    <!-- ========== OVERLAY ========== -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ========== EDITOR BOTTOM SHEET ========== -->
+    <div class="editor-sheet" id="editorSheet">
+        <div class="handle"></div>
+        
+        <!-- Title + Favorite + Pin -->
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:6px;">
+            <input type="text" id="noteTitleInput" placeholder="Note title..." style="flex:1; margin:0;">
+            <button id="favoriteToggleBtn" title="Favorite" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--text-muted); padding:0 8px;"><i class="far fa-star"></i></button>
+            <button id="pinToggleBtn" title="Pin" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-muted); padding:0 8px;"><i class="fas fa-thumbtack"></i></button>
+        </div>
+        
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <button data-cmd="bold"><b>B</b></button>
+            <button data-cmd="italic"><i>I</i></button>
+            <button data-cmd="underline"><u>U</u></button>
+            <button data-cmd="formatBlock" data-value="h2">H</button>
+            <button data-cmd="insertUnorderedList"><i class="fas fa-list-ul"></i></button>
+            <button data-cmd="insertOrderedList"><i class="fas fa-list-ol"></i></button>
+            <button id="undoBtn"><i class="fas fa-undo-alt"></i></button>
+            <button id="redoBtn"><i class="fas fa-redo-alt"></i></button>
+            <button id="checklistBtn"><i class="fas fa-check-square"></i></button>
+        </div>
+        
+        <!-- Content -->
+        <div contenteditable="true" id="noteContentEditor" placeholder="Write your note..."></div>
+        
+        <!-- Tags & Color -->
+        <div style="display:flex; gap:8px; margin-bottom:6px;">
+            <input type="text" id="tagEditorInput" placeholder="Tags (comma)" style="flex:1; margin:0;">
+            <input type="color" id="noteColorPicker" value="#059669" style="width:44px; padding:2px; margin:0; border-radius:8px;">
+        </div>
+
+        <!-- ====== 10 ADVANCED ONLINE FEATURES ====== -->
+        <div class="tools-bar">
+            <div class="tools-group">
+                <button id="exportTxtBtn" title="Export as TXT"><i class="fas fa-file-alt"></i> TXT</button>
+                <button id="copyNoteBtn" title="Copy to Clipboard"><i class="fas fa-copy"></i> Copy</button>
+                <button id="summaryBtn" title="AI Smart Summary"><i class="fas fa-brain"></i> Summary</button>
+                <button id="reminderBtn" title="Set Reminder"><i class="fas fa-bell"></i> Remind</button>
+                <button id="printNoteBtn" title="Print / PDF"><i class="fas fa-print"></i> Print</button>
+                <button id="grammarCheckBtn" title="Grammar Check"><i class="fas fa-spell-check"></i> Grammar</button>
+                <button id="cloudSyncBtn" title="Force Cloud Sync"><i class="fas fa-cloud-upload-alt"></i> Sync</button>
+                <button id="shareBtn" title="Share"><i class="fas fa-share-alt"></i> Share</button>
+            </div>
+            <!-- Reminder Picker -->
+            <div id="reminderPicker" style="display:none; margin-top:6px; gap:8px; align-items:center; flex-wrap:wrap;">
+                <input type="datetime-local" id="reminderDateTime" style="flex:1; padding:6px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-body); color:var(--text-primary);">
+                <button id="setReminderBtn" class="btn-save" style="padding:6px 16px; border-radius:8px; border:none; color:white; font-weight:600;">Set</button>
+                <button id="clearReminderBtn" style="padding:6px 16px; border-radius:8px; border:1px solid var(--border-color); background:transparent; color:var(--text-secondary);">Clear</button>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="editor-status-bar">
+            <span id="editorWordCount">0 words</span>
+            <span id="editorCharCount">0 chars</span>
+            <span id="editorReadTime">⏱️ &lt;1 min read</span>
+            <span id="saveStatus" style="margin-left:auto; color:var(--text-muted); font-size:11px;">💾 Saved</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="editor-actions">
+            <button class="btn-close" id="closeEditorBtn">Close</button>
+            <button class="btn-delete" id="deleteNoteBtn"><i class="fas fa-trash"></i> Delete</button>
+            <button class="btn-save" id="saveNoteBtn"><i class="fas fa-save"></i> Save</button>
+        </div>
+    </div>
+
+    <!-- ========== BOTTOM TABS ========== -->
+    <div class="bottom-tabs">
+        <button class="tab-item active" data-tab="all"><i class="fas fa-home"></i> All</button>
+        <button class="tab-item" data-tab="favorites"><i class="fas fa-star"></i> Fav</button>
+        <button class="tab-item" data-tab="pinned"><i class="fas fa-thumbtack"></i> Pinned</button>
+        <button class="tab-item" data-tab="tags"><i class="fas fa-tags"></i> Tags</button>
+        <button class="tab-item" data-tab="online"><i class="fas fa-globe"></i> Online</button>
+    </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div id="toastContainer"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
+             
